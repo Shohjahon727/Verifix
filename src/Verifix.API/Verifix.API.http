@@ -1,0 +1,339 @@
+# ============================================================
+# Verifix API — To'liq test shabloni (Phase 1 + 2)
+# Qo'llanma: docs/api-testing-guide.md
+# ============================================================
+@baseUrl = http://localhost:5080
+
+# Login/register dan keyin token ni shu yerga qo'ying:
+@token = YOUR_ACCESS_TOKEN_HERE
+
+# Quyidagi ID larni oldingi javoblardan to'ldiring:
+@employeeId = 00000000-0000-0000-0000-000000000000
+@workZoneId = 00000000-0000-0000-0000-000000000000
+@shiftId = 00000000-0000-0000-0000-000000000000
+@leaveRequestId = 00000000-0000-0000-0000-000000000000
+@companyId = 00000000-0000-0000-0000-000000000000
+
+# ============================================================
+# 0. HEALTH
+# ============================================================
+
+### Health check
+GET {{baseUrl}}/health
+
+# ============================================================
+# 1. AUTH (Phase 1)
+# ============================================================
+
+### 1.1 Register (birinchi marta)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin@test.uz",
+  "password": "Admin123!",
+  "firstName": "Test",
+  "lastName": "Admin",
+  "companyName": "Test Company",
+  "phone": "+998901234567"
+}
+
+### 1.2 Login
+# @name login
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.uz",
+  "password": "Admin123!"
+}
+
+### 1.3 Switch company (ixtiyoriy)
+POST {{baseUrl}}/api/v1/auth/switch-company
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "companyId": "{{companyId}}"
+}
+
+# ============================================================
+# 2. COMPANY (Phase 1)
+# ============================================================
+
+### 2.1 Get current company
+GET {{baseUrl}}/api/v1/companies/current
+Authorization: Bearer {{token}}
+
+### 2.2 Update current company
+PUT {{baseUrl}}/api/v1/companies/current
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Test Company MChJ",
+  "taxId": "123456789",
+  "address": "Toshkent, Chilonzor",
+  "phone": "+998901234567",
+  "email": "info@test.uz"
+}
+
+# ============================================================
+# 3. EMPLOYEES (Phase 1)
+# ============================================================
+
+### 3.1 Create employee
+# @name createEmployee
+POST {{baseUrl}}/api/v1/employees
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "employeeCode": "EMP-001",
+  "firstName": "Ali",
+  "lastName": "Valiyev",
+  "email": "ali@test.uz",
+  "phone": "+998901112233",
+  "position": "Dasturchi",
+  "department": "IT",
+  "hiredAt": "2026-01-15T00:00:00Z"
+}
+
+### 3.2 Get all employees
+GET {{baseUrl}}/api/v1/employees?page=1&pageSize=20&search=ali
+Authorization: Bearer {{token}}
+
+### 3.3 Get employee by ID
+GET {{baseUrl}}/api/v1/employees/{{employeeId}}
+Authorization: Bearer {{token}}
+
+### 3.4 Update employee
+PUT {{baseUrl}}/api/v1/employees/{{employeeId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Valiyev",
+  "email": "ali.valiyev@test.uz",
+  "phone": "+998901112233",
+  "position": "Senior Dasturchi",
+  "department": "IT",
+  "status": "Active",
+  "hiredAt": "2026-01-15T00:00:00Z"
+}
+
+### 3.5 Delete employee (soft)
+DELETE {{baseUrl}}/api/v1/employees/{{employeeId}}
+Authorization: Bearer {{token}}
+
+# ============================================================
+# 4. WORK ZONES (Phase 1)
+# ============================================================
+
+### 4.1 Create circular work zone
+# @name createWorkZone
+POST {{baseUrl}}/api/v1/workzones
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Asosiy ofis",
+  "description": "Bosh ofis binosi",
+  "type": "Circular",
+  "centerLatitude": 41.311081,
+  "centerLongitude": 69.240562,
+  "radiusMeters": 150
+}
+
+### 4.2 Get all work zones
+GET {{baseUrl}}/api/v1/workzones
+Authorization: Bearer {{token}}
+
+### 4.3 Get work zone by ID
+GET {{baseUrl}}/api/v1/workzones/{{workZoneId}}
+Authorization: Bearer {{token}}
+
+### 4.4 Update work zone
+PUT {{baseUrl}}/api/v1/workzones/{{workZoneId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Asosiy ofis (yangilangan)",
+  "description": "1-qavat",
+  "type": "Circular",
+  "centerLatitude": 41.311081,
+  "centerLongitude": 69.240562,
+  "radiusMeters": 200,
+  "isActive": true
+}
+
+### 4.5 Delete work zone
+DELETE {{baseUrl}}/api/v1/workzones/{{workZoneId}}
+Authorization: Bearer {{token}}
+
+# ============================================================
+# 5. ATTENDANCE (Phase 1)
+# ============================================================
+
+### 5.1 Check-in
+# @name checkIn
+POST {{baseUrl}}/api/v1/attendance
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "employeeId": "{{employeeId}}",
+  "type": "CheckIn",
+  "timestamp": "2026-07-11T09:00:00Z",
+  "latitude": 41.311081,
+  "longitude": 69.240562,
+  "accuracyMeters": 10,
+  "workZoneId": "{{workZoneId}}",
+  "isOfflineSync": false,
+  "notes": "Ofisga keldi",
+  "deviceId": "test-device-001"
+}
+
+### 5.2 Check-out
+POST {{baseUrl}}/api/v1/attendance
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "employeeId": "{{employeeId}}",
+  "type": "CheckOut",
+  "latitude": 41.311081,
+  "longitude": 69.240562,
+  "workZoneId": "{{workZoneId}}",
+  "isOfflineSync": false
+}
+
+### 5.3 Get attendance list
+GET {{baseUrl}}/api/v1/attendance?employeeId={{employeeId}}&from=2026-07-01T00:00:00Z&to=2026-07-31T23:59:59Z&page=1&pageSize=20
+Authorization: Bearer {{token}}
+
+# ============================================================
+# 6. SHIFTS (Phase 2)
+# ============================================================
+
+### 6.1 Create shift
+# @name createShift
+POST {{baseUrl}}/api/v1/shifts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "employeeId": "{{employeeId}}",
+  "title": "Ertalabki smena",
+  "scheduledStart": "2026-07-12T09:00:00Z",
+  "scheduledEnd": "2026-07-12T18:00:00Z",
+  "breakDurationMinutes": 60,
+  "workZoneId": "{{workZoneId}}",
+  "notes": "Dushanba smenasi"
+}
+
+### 6.2 Get shifts
+GET {{baseUrl}}/api/v1/shifts?employeeId={{employeeId}}&from=2026-07-01T00:00:00Z&to=2026-07-31T23:59:59Z&status=Scheduled&page=1&pageSize=20
+Authorization: Bearer {{token}}
+
+### 6.3 Get shift by ID
+GET {{baseUrl}}/api/v1/shifts/{{shiftId}}
+Authorization: Bearer {{token}}
+
+### 6.4 Update shift
+PUT {{baseUrl}}/api/v1/shifts/{{shiftId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Ertalabki smena (yangilangan)",
+  "scheduledStart": "2026-07-12T08:30:00Z",
+  "scheduledEnd": "2026-07-12T17:30:00Z",
+  "breakDurationMinutes": 45,
+  "workZoneId": "{{workZoneId}}",
+  "status": "Scheduled",
+  "notes": "Vaqt o'zgartirildi"
+}
+
+### 6.5 Cancel shift
+POST {{baseUrl}}/api/v1/shifts/{{shiftId}}/cancel
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "notes": "Reja o'zgardi"
+}
+
+### 6.6 Shift overlap test (409 kutiladi)
+POST {{baseUrl}}/api/v1/shifts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "employeeId": "{{employeeId}}",
+  "scheduledStart": "2026-07-12T10:00:00Z",
+  "scheduledEnd": "2026-07-12T19:00:00Z",
+  "breakDurationMinutes": 0
+}
+
+# ============================================================
+# 7. LEAVE (Phase 2)
+# ============================================================
+
+### 7.1 Set leave balance
+PUT {{baseUrl}}/api/v1/leave/balances
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "employeeId": "{{employeeId}}",
+  "leaveType": "Annual",
+  "year": 2026,
+  "allocatedDays": 15
+}
+
+### 7.2 Create leave request
+# @name createLeaveRequest
+POST {{baseUrl}}/api/v1/leave/requests
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "employeeId": "{{employeeId}}",
+  "leaveType": "Annual",
+  "startDate": "2026-07-20",
+  "endDate": "2026-07-22",
+  "reason": "Oilaviy safar"
+}
+
+### 7.3 Get leave requests
+GET {{baseUrl}}/api/v1/leave/requests?employeeId={{employeeId}}&status=Pending&page=1&pageSize=20
+Authorization: Bearer {{token}}
+
+### 7.4 Approve leave request
+POST {{baseUrl}}/api/v1/leave/requests/{{leaveRequestId}}/approve
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reviewNotes": "Tasdiqlandi"
+}
+
+### 7.5 Reject leave request
+POST {{baseUrl}}/api/v1/leave/requests/{{leaveRequestId}}/reject
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reviewNotes": "Rad etildi"
+}
+
+### 7.6 Cancel leave request
+POST {{baseUrl}}/api/v1/leave/requests/{{leaveRequestId}}/cancel
+Authorization: Bearer {{token}}
+
+### 7.7 Get leave balances
+GET {{baseUrl}}/api/v1/leave/balances/{{employeeId}}?year=2026
+Authorization: Bearer {{token}}

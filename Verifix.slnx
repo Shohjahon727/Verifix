@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Verifix.API/Verifix.API.csproj" />
+    <Project Path="src/Verifix.Application/Verifix.Application.csproj" />
+    <Project Path="src/Verifix.Domain/Verifix.Domain.csproj" />
+    <Project Path="src/Verifix.Infrastructure/Verifix.Infrastructure.csproj" />
+  </Folder>
+</Solution>

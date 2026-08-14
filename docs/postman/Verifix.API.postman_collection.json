@@ -1,0 +1,1039 @@
+{
+  "info": {
+    "_postman_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+    "name": "Verifix API",
+    "description": "Verifix API — Phase 1-5 test collection.\n\nImport: File → Import → Verifix.API.postman_collection.json\nEnvironment: Verifix.Local.postman_environment.json\n\n1. Select 'Verifix Local' environment\n2. Run 'Login' — token avtomatik saqlanadi\n3. Qolgan so'rovlarni ketma-ket bajaring",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Face embedding generatsiya (128 o'lcham) — enroll/verify uchun",
+          "if (!pm.environment.get('faceEmbedding')) {",
+          "    const embedding = [];",
+          "    for (let i = 0; i < 128; i++) {",
+          "        embedding.push(Math.round(Math.random() * 10000) / 10000);",
+          "    }",
+          "    pm.environment.set('faceEmbedding', JSON.stringify(embedding));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 — Setup",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Register",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@test.uz\",\n  \"password\": \"Admin123!\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Admin\",\n  \"companyName\": \"Test Company\",\n  \"phone\": \"+998901234567\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json().data;",
+                  "    pm.environment.set('token', d.accessToken);",
+                  "    if (d.companies?.length) pm.environment.set('companyId', d.companies[0].companyId);",
+                  "    console.log('Token saqlandi');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const d = pm.response.json().data;",
+                  "    pm.environment.set('token', d.accessToken);",
+                  "    if (d.companies?.length) pm.environment.set('companyId', d.companies[0].companyId);",
+                  "    pm.test('Login muvaffaqiyatli', () => pm.expect(d.accessToken).to.be.a('string'));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Switch Company",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": \"{{companyId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/switch-company"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('token', pm.response.json().data.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 — Company",
+      "item": [
+        {
+          "name": "Get Current Company",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/companies/current" }
+        },
+        {
+          "name": "Update Current Company",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Company MChJ\",\n  \"taxId\": \"123456789\",\n  \"address\": \"Toshkent, Chilonzor\",\n  \"phone\": \"+998901234567\",\n  \"email\": \"info@test.uz\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/companies/current"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 — Employees",
+      "item": [
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeCode\": \"EMP-001\",\n  \"firstName\": \"Ali\",\n  \"lastName\": \"Valiyev\",\n  \"email\": \"ali@test.uz\",\n  \"phone\": \"+998901112233\",\n  \"position\": \"Dasturchi\",\n  \"department\": \"IT\",\n  \"payType\": \"Fixed\",\n  \"baseSalary\": 5000000,\n  \"hiredAt\": \"2026-01-15T00:00:00Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/employees"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('employeeId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Employees",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" },
+                { "key": "search", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Employee by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/employees/{{employeeId}}" }
+        },
+        {
+          "name": "Update Employee (with salary)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ali\",\n  \"lastName\": \"Valiyev\",\n  \"email\": \"ali@test.uz\",\n  \"phone\": \"+998901112233\",\n  \"position\": \"Dasturchi\",\n  \"department\": \"IT\",\n  \"status\": \"Active\",\n  \"payType\": \"Fixed\",\n  \"baseSalary\": 5000000,\n  \"hourlyRate\": null,\n  \"hiredAt\": \"2026-01-15T00:00:00Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/employees/{{employeeId}}"
+          }
+        },
+        {
+          "name": "Delete Employee",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/employees/{{employeeId}}" }
+        }
+      ]
+    },
+    {
+      "name": "03 — Work Zones",
+      "item": [
+        {
+          "name": "Create Work Zone",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Asosiy ofis\",\n  \"description\": \"Bosh ofis\",\n  \"type\": \"Circular\",\n  \"centerLatitude\": 41.311081,\n  \"centerLongitude\": 69.240562,\n  \"radiusMeters\": 150\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/workzones"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('workZoneId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Work Zones",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/workzones" }
+        },
+        {
+          "name": "Get Work Zone by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/workzones/{{workZoneId}}" }
+        },
+        {
+          "name": "Update Work Zone",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Asosiy ofis\",\n  \"description\": \"1-qavat\",\n  \"type\": \"Circular\",\n  \"centerLatitude\": 41.311081,\n  \"centerLongitude\": 69.240562,\n  \"radiusMeters\": 200,\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/workzones/{{workZoneId}}"
+          }
+        },
+        {
+          "name": "Delete Work Zone",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/workzones/{{workZoneId}}" }
+        }
+      ]
+    },
+    {
+      "name": "04 — Attendance",
+      "item": [
+        {
+          "name": "Check-In",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"type\": \"CheckIn\",\n  \"timestamp\": \"2026-07-11T09:00:00Z\",\n  \"latitude\": 41.311081,\n  \"longitude\": 69.240562,\n  \"accuracyMeters\": 10,\n  \"workZoneId\": \"{{workZoneId}}\",\n  \"isOfflineSync\": false,\n  \"notes\": \"Ofisga keldi\",\n  \"deviceId\": \"test-device-001\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/attendance"
+          }
+        },
+        {
+          "name": "Check-Out",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"type\": \"CheckOut\",\n  \"latitude\": 41.311081,\n  \"longitude\": 69.240562,\n  \"workZoneId\": \"{{workZoneId}}\",\n  \"isOfflineSync\": false\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/attendance"
+          }
+        },
+        {
+          "name": "Get Attendance List",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance?employeeId={{employeeId}}&from=2026-07-01T00:00:00Z&to=2026-07-31T23:59:59Z&page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance"],
+              "query": [
+                { "key": "employeeId", "value": "{{employeeId}}" },
+                { "key": "from", "value": "2026-07-01T00:00:00Z" },
+                { "key": "to", "value": "2026-07-31T23:59:59Z" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 — Shifts",
+      "item": [
+        {
+          "name": "Create Shift",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"title\": \"Ertalabki smena\",\n  \"scheduledStart\": \"2026-07-13T09:00:00Z\",\n  \"scheduledEnd\": \"2026-07-13T18:00:00Z\",\n  \"breakDurationMinutes\": 60,\n  \"workZoneId\": \"{{workZoneId}}\",\n  \"notes\": \"Test smena\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/shifts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('shiftId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Shifts",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/shifts?employeeId={{employeeId}}&page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "shifts"],
+              "query": [
+                { "key": "employeeId", "value": "{{employeeId}}" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Shift by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/shifts/{{shiftId}}" }
+        },
+        {
+          "name": "Update Shift",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Ertalabki smena\",\n  \"scheduledStart\": \"2026-07-13T09:00:00Z\",\n  \"scheduledEnd\": \"2026-07-13T18:00:00Z\",\n  \"breakDurationMinutes\": 60,\n  \"workZoneId\": \"{{workZoneId}}\",\n  \"status\": \"Scheduled\",\n  \"notes\": \"Yangilandi\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/shifts/{{shiftId}}"
+          }
+        },
+        {
+          "name": "Cancel Shift",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Bekor qilindi\"\n}" },
+            "url": "{{baseUrl}}/api/v1/shifts/{{shiftId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 — Leave",
+      "item": [
+        {
+          "name": "Set Leave Balance",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"leaveType\": \"Annual\",\n  \"year\": 2026,\n  \"allocatedDays\": 15\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/leave/balances"
+          }
+        },
+        {
+          "name": "Create Leave Request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"leaveType\": \"Annual\",\n  \"startDate\": \"2026-07-20\",\n  \"endDate\": \"2026-07-22\",\n  \"reason\": \"Oilaviy safar\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/leave/requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('leaveRequestId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Leave Requests",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/requests?employeeId={{employeeId}}&page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "leave", "requests"],
+              "query": [
+                { "key": "employeeId", "value": "{{employeeId}}" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve Leave Request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"reviewNotes\": \"Tasdiqlandi\"\n}" },
+            "url": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId}}/approve"
+          }
+        },
+        {
+          "name": "Reject Leave Request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"reviewNotes\": \"Rad etildi\"\n}" },
+            "url": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId}}/reject"
+          }
+        },
+        {
+          "name": "Cancel Leave Request",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId}}/cancel"
+          }
+        },
+        {
+          "name": "Get Leave Balances",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/balances/{{employeeId}}?year=2026",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "leave", "balances", "{{employeeId}}"],
+              "query": [{ "key": "year", "value": "2026" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 — Reports",
+      "item": [
+        {
+          "name": "Dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/reports/dashboard" }
+        },
+        {
+          "name": "Daily Attendance Report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/attendance/daily?from=2026-07-01&to=2026-07-31&employeeId={{employeeId}}&page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "reports", "attendance", "daily"],
+              "query": [
+                { "key": "from", "value": "2026-07-01" },
+                { "key": "to", "value": "2026-07-31" },
+                { "key": "employeeId", "value": "{{employeeId}}" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Attendance Summary",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/attendance/summary?from=2026-07-01&to=2026-07-31&employeeId={{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "reports", "attendance", "summary"],
+              "query": [
+                { "key": "from", "value": "2026-07-01" },
+                { "key": "to", "value": "2026-07-31" },
+                { "key": "employeeId", "value": "{{employeeId}}" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 — Payroll",
+      "item": [
+        {
+          "name": "Calculate Payroll",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"year\": 2026,\n  \"month\": 7,\n  \"employeeId\": null,\n  \"recalculate\": false\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payroll/calculate"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const items = pm.response.json().data;",
+                  "    if (items?.length) pm.environment.set('payrollId', items[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Payroll List",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payroll?year=2026&month=7&page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "payroll"],
+              "query": [
+                { "key": "year", "value": "2026" },
+                { "key": "month", "value": "7" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Payroll by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/payroll/{{payrollId}}" }
+        },
+        {
+          "name": "Approve Payroll",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Tasdiqlandi\"\n}" },
+            "url": "{{baseUrl}}/api/v1/payroll/{{payrollId}}/approve"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 — Face API",
+      "item": [
+        {
+          "name": "Generate New Embedding",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Bu so'rov faqat yangi faceEmbedding yaratish uchun. Send bosilganda collection pre-request script yangi 128 o'lchamli massiv yaratadi."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const embedding = [];",
+                  "for (let i = 0; i < 128; i++) {",
+                  "    embedding.push(Math.round(Math.random() * 10000) / 10000);",
+                  "}",
+                  "pm.environment.set('faceEmbedding', JSON.stringify(embedding));",
+                  "console.log('Yangi faceEmbedding yaratildi (128)');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Face Enroll",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"embedding\": {{faceEmbedding}}\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/face/enroll/{{employeeId}}"
+          }
+        },
+        {
+          "name": "Face Verify",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"embedding\": {{faceEmbedding}}\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/face/verify"
+          }
+        },
+        {
+          "name": "Face Status",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/face/status/{{employeeId}}" }
+        },
+        {
+          "name": "Face Delete Enrollment",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/face/enroll/{{employeeId}}" }
+        }
+      ]
+    },
+    {
+      "name": "10 — Telegram",
+      "item": [
+        {
+          "name": "Get Telegram Settings",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/integrations/telegram" }
+        },
+        {
+          "name": "Upsert Telegram Settings",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"botToken\": \"{{telegramBotToken}}\",\n  \"chatId\": \"{{telegramChatId}}\",\n  \"isEnabled\": true,\n  \"notifyOnCheckIn\": true,\n  \"notifyOnCheckOut\": false,\n  \"notifyOnLeaveRequest\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/integrations/telegram"
+          }
+        },
+        {
+          "name": "Send Test Notification",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/integrations/telegram/test" }
+        }
+      ]
+    },
+    {
+      "name": "13 — Platform",
+      "item": [
+        {
+          "name": "Platform Status",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/platform/status" }
+        }
+      ]
+    },
+    {
+      "name": "14 — Background Jobs",
+      "item": [
+        {
+          "name": "Enqueue AI Scan Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobType\": \"AiScan\",\n  \"from\": \"{{scanFrom}}\",\n  \"to\": \"{{scanTo}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/jobs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('jobId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enqueue Payroll Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobType\": \"PayrollCalculate\",\n  \"year\": 2026,\n  \"month\": 7\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/jobs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('jobId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enqueue Compliance Audit Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobType\": \"ComplianceAudit\",\n  \"from\": \"{{scanFrom}}\",\n  \"to\": \"{{scanTo}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/jobs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('jobId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Job Schedules",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/jobs/schedules" }
+        },
+        {
+          "name": "Get Jobs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/jobs?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "jobs"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" },
+                { "key": "status", "value": "Pending", "disabled": true }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const items = pm.response.json().data?.items;",
+                  "    if (items?.length) pm.environment.set('jobId', items[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Job by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/jobs/{{jobId}}" }
+        }
+      ]
+    },
+    {
+      "name": "11 — AI Insights",
+      "item": [
+        {
+          "name": "AI Scan (company)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{scanFrom}}\",\n  \"to\": \"{{scanTo}}\",\n  \"employeeId\": null,\n  \"persistResults\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/ai/scan"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const highlights = pm.response.json().data?.highlights;",
+                  "    if (highlights?.length) {",
+                  "        pm.environment.set('insightId', highlights[0].id);",
+                  "        console.log('insightId saqlandi:', highlights[0].id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "AI Scan (single employee)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{scanFrom}}\",\n  \"to\": \"{{scanTo}}\",\n  \"employeeId\": \"{{employeeId}}\",\n  \"persistResults\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/ai/scan"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const highlights = pm.response.json().data?.highlights;",
+                  "    if (highlights?.length) {",
+                  "        pm.environment.set('insightId', highlights[0].id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get AI Insights",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ai/insights?from={{scanFrom}}&to={{scanTo}}&page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "ai", "insights"],
+              "query": [
+                { "key": "from", "value": "{{scanFrom}}" },
+                { "key": "to", "value": "{{scanTo}}" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" },
+                { "key": "employeeId", "value": "{{employeeId}}", "disabled": true },
+                { "key": "insightType", "value": "Anomaly", "disabled": true },
+                { "key": "severity", "value": "High", "disabled": true },
+                { "key": "status", "value": "Open", "disabled": true }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const items = pm.response.json().data?.items;",
+                  "    if (items?.length) pm.environment.set('insightId', items[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get AI Insight by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/ai/insights/{{insightId}}" }
+        },
+        {
+          "name": "Acknowledge AI Insight",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Ko'rib chiqildi\"\n}" },
+            "url": "{{baseUrl}}/api/v1/ai/insights/{{insightId}}/acknowledge"
+          }
+        },
+        {
+          "name": "Get Burnout Risks",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ai/burnout?from={{scanFrom}}&to={{scanTo}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "ai", "burnout"],
+              "query": [
+                { "key": "from", "value": "{{scanFrom}}" },
+                { "key": "to", "value": "{{scanTo}}" },
+                { "key": "employeeId", "value": "{{employeeId}}", "disabled": true }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 — Compliance",
+      "item": [
+        {
+          "name": "Run Compliance Audit",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{scanFrom}}\",\n  \"to\": \"{{scanTo}}\",\n  \"employeeId\": null,\n  \"persistResults\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/compliance/audit"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const highlights = pm.response.json().data?.highlights;",
+                  "    if (highlights?.length) {",
+                  "        pm.environment.set('violationId', highlights[0].id);",
+                  "        console.log('violationId saqlandi:', highlights[0].id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Run Compliance Audit (single employee)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{scanFrom}}\",\n  \"to\": \"{{scanTo}}\",\n  \"employeeId\": \"{{employeeId}}\",\n  \"persistResults\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/compliance/audit"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const highlights = pm.response.json().data?.highlights;",
+                  "    if (highlights?.length) pm.environment.set('violationId', highlights[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Compliance Violations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/violations?from={{scanFrom}}&to={{scanTo}}&page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "compliance", "violations"],
+              "query": [
+                { "key": "from", "value": "{{scanFrom}}" },
+                { "key": "to", "value": "{{scanTo}}" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" },
+                { "key": "employeeId", "value": "{{employeeId}}", "disabled": true },
+                { "key": "ruleCode", "value": "UzWeeklyHoursMax", "disabled": true },
+                { "key": "severity", "value": "Violation", "disabled": true },
+                { "key": "status", "value": "Open", "disabled": true }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const items = pm.response.json().data?.items;",
+                  "    if (items?.length) pm.environment.set('violationId', items[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Violation by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/compliance/violations/{{violationId}}" }
+        },
+        {
+          "name": "Resolve Violation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Hal qilindi — smena qayta rejalashtirildi\"\n}" },
+            "url": "{{baseUrl}}/api/v1/compliance/violations/{{violationId}}/resolve"
+          }
+        },
+        {
+          "name": "Compliance Summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/compliance/summary" }
+        }
+      ]
+    }
+  ]
+}

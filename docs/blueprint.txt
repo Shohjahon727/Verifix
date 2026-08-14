@@ -1,0 +1,388 @@
+# =============================================================================
+# WORKPULSE — PRODUCT BLUEPRINT
+# A Superior HRM & Workforce Management Platform
+# Competitor to: Verifix.uz
+# Target Market: Uzbekistan, Kazakhstan, Kyrgyzstan, Tajikistan, Mongolia
+# =============================================================================
+
+VERSION: 1.0.0
+DATE: 2026-07-09
+STATUS: Pre-Development / Blueprint Phase
+
+# =============================================================================
+# EXECUTIVE SUMMARY
+# =============================================================================
+
+WorkPulse is a next-generation B2B SaaS Human Resource Management platform 
+designed to dominate the Central Asian workforce management market. Built as a 
+direct, technologically superior competitor to Verifix.uz, WorkPulse addresses 
+every critical weakness of the incumbent while introducing AI-native features 
+that redefine the category.
+
+CORE VALUE PROPOSITION:
+"The only workforce platform that employees actually want to use — not just 
+because they have to, but because it makes their work life better."
+
+TARGET CUSTOMERS:
+• Small-Medium Businesses (10-200 employees) — Primary
+• Enterprise (200-5,000 employees) — Secondary
+• HR Agencies & Payroll Bureaus — Channel Partners
+• Government & Public Sector — Tertiary
+
+# =============================================================================
+# COMPETITIVE POSITIONING
+# =============================================================================
+
+VERIFIX.uz WEAKNESSES → WORKPULSE SOLUTIONS:
+
+1. Face Recognition AI is primitive (no liveness, easily spoofed)
+   → NIST-grade face recognition + passive/active liveness + anti-spoofing
+
+2. Map/GPS system is outdated (no real-time geofencing)
+   → Yandex Maps integration with real-time geofencing, route tracking, offline tiles
+
+3. No offline-first architecture
+   → Full offline attendance with SQLite + background sync
+
+4. Weak mobile UX (likely native or outdated cross-platform)
+   → React Native + Expo with Apple-quality UX, dark mode, haptics
+
+5. No real-time analytics/AI insights
+   → AI-powered: burnout prediction, anomaly detection, optimal shift scheduling
+
+6. Limited integration ecosystem (only 3 integrations)
+   → Open API + Zapier/Make.com + Slack/Teams/Telegram + accounting software
+
+7. No employee-facing value (pure surveillance tool)
+   → Gamification, self-service, instant payslips, request management
+
+8. Scalability concerns (built for Central Asia only)
+   → Cloud-native, multi-tenant SaaS, global compliance ready
+
+9. No compliance automation
+   → Automated Uzbekistan labor code compliance, overtime alerts, leave tracking
+
+10. Single-platform admin (likely web-only)
+    → Responsive web admin + dedicated mobile manager app
+
+# =============================================================================
+# PLATFORM ARCHITECTURE OVERVIEW
+# =============================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           WORKPULSE PLATFORM                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  WEB APP (Next.js 15)      │  MOBILE APP (React Native + Expo)              │
+│  ─────────────────────     │  ─────────────────────────────────────────────   │
+│  • Employee Self-Service   │  • Face Recognition + Liveness Detection         │
+│  • Manager Dashboard       │  • GPS Geofencing (Yandex Maps)                │
+│  • Admin Panel             │  • Offline-First Attendance                    │
+│  • Real-time Analytics     │  • Shift Notifications                           │
+│  • Payroll Preview         │  • Payslip Access                              │
+│                            │  • Request Management                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  BUSINESS ADMIN PANEL (Next.js 15)                                          │
+│  ─────────────────────────────────────────────────────────────────────────   │
+│  • Multi-company Management  • Subscription & Billing  • Support Tickets    │
+│  • Analytics & Reporting     • API Key Management      • Compliance Audit   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  BACKEND (Supabase + Edge Functions)                                        │
+│  ─────────────────────────────────────────────────────────────────────────   │
+│  • PostgreSQL (relational data)  • Real-time subscriptions  • Auth (RLS)    │
+│  • Edge Functions (serverless)  • File Storage  • Vector DB (for AI)        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  AI & RECOGNITION LAYER                                                      │
+│  ─────────────────────────────────────────────────────────────────────────   │
+│  • Face Embeddings (on-device + cloud)  • Liveness Detection (passive)    │
+│  • Anomaly Detection (attendance patterns)  • Optimal Shift AI              │
+│  • Burnout Prediction  • Payroll Forecasting                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  MAPS & LOCATION (Yandex Maps API)                                          │
+│  ─────────────────────────────────────────────────────────────────────────   │
+│  • Real-time Geofencing  • Route Tracking  • Location History               │
+│  • Offline Map Tiles  • Custom Polygon Zones                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+# =============================================================================
+# COMPLETE FEATURE MATRIX
+# =============================================================================
+
+## CATEGORY 1: SMART ATTENDANCE (Foundation)
+
+[✓] Multi-modal Check-in (Face + GPS + QR + WiFi BSSID + Biometrics)
+[✓] NIST-grade Face Recognition (512-dim embeddings, 99.85% accuracy)
+[✓] Passive Liveness Detection (depth analysis, texture analysis)
+[✓] Active Liveness Detection (blink challenge, micro-expression)
+[✓] Anti-Spoofing (screen/photo detection, moire patterns, reflections)
+[✓] Offline-first Attendance (SQLite local storage, background sync)
+[✓] Shift-aware Check-in (only during assigned windows)
+[✓] Buddy Punching Prevention (device fingerprinting + triangulation)
+[✓] Auto Check-out (missed shift end detection)
+[✓] Break Management (paid/unpaid break tracking)
+[✓] Overtime Auto-calculation (real-time tracking)
+[✓] Attendance Correction Workflow (employee request → manager approve)
+
+## CATEGORY 2: POSITION TRACKING & ROUTE INTELLIGENCE
+
+[✓] Real-time GPS Tracking (30-second updates during active shifts)
+[✓] Team Heatmap (visual density of workforce distribution)
+[✓] Battery & Signal Overlay (device status monitoring)
+[✓] Full Route History (90-day GPS point storage, replayable)
+[✓] Speed Analysis (speeding/idle detection)
+[✓] Stop Detection (auto-identify stops >5 minutes)
+[✓] Geofence Correlation (route points vs work zones)
+[✓] Custom Polygon Zones (any shape, not just circles)
+[✓] Multi-zone Hierarchy (office → floor → room nesting)
+[✓] Dwell Time Alerts (early departure flagging)
+[✓] Client Visit Verification (photo + GPS + timestamp + signature)
+[✓] Mileage Auto-calculation (GPS-derived for reimbursement)
+[✓] Route Optimization Suggestions (AI-powered efficiency)
+[✓] SOS / Panic Button (one-tap emergency alert)
+[✓] Privacy-First Design (work hours only, private time toggle)
+
+## CATEGORY 3: AI-POWERED INTELLIGENCE
+
+[✓] Attendance Anomaly Detection (ML model flags unusual patterns)
+[✓] Burnout Prediction (overtime streaks, late shifts analysis)
+[✓] Optimal Shift Scheduling AI (demand prediction, auto-generation)
+[✓] No-show Prediction (proactive coverage suggestions)
+[✓] AI HR Assistant Chatbot (24/7 Uzbek/Russian support)
+[✓] Voice Command Check-in ("Ishga keldim" → verify voice+face+location)
+[✓] Payroll Forecasting (predict monthly labor costs)
+[✓] Employee Sentiment Analysis (pulse survey NLP processing)
+
+## CATEGORY 4: EMPLOYEE EXPERIENCE
+
+[✓] Gamification Engine (streaks, badges, leaderboards)
+[✓] Peer Recognition / Kudos ("Rahmat!" with redeemable points)
+[✓] Instant Payslip Access (current + historical with breakdowns)
+[✓] Salary Advance Request (portion of earned salary before payday)
+[✓] Leave & Vacation Management (request, balance, approval tracking)
+[✓] Shift Marketplace (pick up extra shifts, swap with coworkers)
+[✓] Internal Job Board (open positions, one-tap apply)
+[✓] Micro-learning (5-min training modules during downtime)
+[✓] Anonymous Pulse Surveys (mood tracking for management)
+[✓] Employee Directory (contact info, org chart, skills)
+[✓] Document Access (contracts, policies, handbooks)
+[✓] Announcements & News Feed (company-wide communications)
+
+## CATEGORY 5: MANAGER & ADMIN POWER TOOLS
+
+[✓] Real-time Command Center (live view of all employees)
+[✓] Mobile Manager App (full management on phone)
+[✓] Custom Report Builder (drag-and-drop, scheduled exports)
+[✓] Multi-company Dashboard (franchise/HR agency management)
+[✓] Compliance Auto-Audit (Uzbekistan Labor Code checks)
+[✓] Digital Document Flow (contracts, NDAs, e-signature)
+[✓] Recruitment Pipeline (applicant tracking from source to onboard)
+[✓] Performance Reviews (360-degree feedback, goal tracking)
+[✓] Disciplinary Action Tracking (warnings, incidents, appeals)
+[✓] Asset Management (equipment assignment, return tracking)
+[✓] Budget Planning (labor cost forecasting, variance analysis)
+
+## CATEGORY 6: INTEGRATION ECOSYSTEM
+
+[✓] Yandex Maps (superior CIS coverage, offline tiles)
+[✓] Telegram Bot (rich notifications, bot commands)
+[✓] Slack Integration (attendance alerts in channels)
+[✓] Microsoft Teams Integration (bot commands, notifications)
+[✓] WhatsApp Business API (notifications, check-in)
+[✓] Zapier / Make.com (5000+ app connections)
+[✓] 1C Accounting (direct payroll data export)
+[✓] MyOffice (Uzbekistan accounting software)
+[✓] HeadHunter.uz (auto-post jobs, import applicants)
+[✓] OLX.uz (job posting integration)
+[✓] Rabota.uz (applicant import)
+[✓] Open API (webhooks, REST API, GraphQL)
+[✓] Bank APIs (future: direct salary transfer)
+[✓] Google Calendar / Outlook (shift sync)
+[✓] Biometric Hardware (fingerprint scanners, NFC readers)
+
+## CATEGORY 7: PLATFORM & DEPLOYMENT
+
+[✓] iOS Support (iOS 15+, covers 95% of devices 2020-2026)
+[✓] Android Support (API 26+, covers 98% of devices)
+[✓] Web Admin (Next.js 15, PWA-capable, offline)
+[✓] Business Admin Panel (separate multi-tenant app)
+[✓] On-premise Option (Docker + Kubernetes)
+[✓] White-label (custom branding for resellers)
+[✓] Multi-language (Uzbek, Russian, English, Kazakh, Kyrgyz, Tajik)
+[✓] RTL Support (right-to-left languages)
+[✓] Accessibility (WCAG 2.1 AA compliance)
+[✓] Dark Mode (system-aware, manual toggle)
+
+## CATEGORY 8: ADVANCED CONVENIENCE (Phase 2+)
+
+[✓] Apple Watch / Wear OS (tap check-in, haptic reminders)
+[✓] Smart Badge NFC (tap entrance → auto check-in)
+[✓] Bluetooth Beacon Check-in (silent auto-detection)
+[✓] Weather Integration (demand-based scheduling)
+[✓] Event Calendar Sync (public holidays auto-adjust)
+[✓] Seasonal Demand Forecasting (retail/hospitality)
+[✓] In-app Voice Messages (manager to field team)
+[✓] Location-based Announcements (targeted by zone)
+[✓] Emergency Broadcast (instant alert with GPS confirmation)
+[✓] Expense Reporting (receipt photo → auto-extract)
+[✓] Split Tips / Commissions (HoReCa auto-calculation)
+[✓] Tax Optimization Suggestions (overtime rate alerts)
+[✓] Lone Worker Check (30-min check-in requirement)
+[✓] Incident Reporting (photo + GPS + voice description)
+[✓] Safety Training Tracking (certification auto-renewal)
+
+# =============================================================================
+# TECH STACK SPECIFICATION
+# =============================================================================
+
+## MOBILE APP
+Framework:          React Native 0.76+ + Expo SDK 52
+State Management:   Zustand + TanStack Query
+Navigation:         Expo Router v3
+Camera/AI:          react-native-vision-camera + face-detector
+Face Recognition:   FacePlugin SDK / KBY-AI (NIST 99.85%)
+Maps:               react-native-yamap (Yandex MapKit SDK)
+Offline:            WatermelonDB + SQLite
+Push Notifications: Expo Notifications
+Biometrics:         expo-local-authentication
+Charts:             react-native-gifted-charts
+Storage:            expo-secure-store + AsyncStorage
+
+## WEB APPS
+Framework:          Next.js 15 (App Router)
+Styling:            Tailwind CSS v4 + shadcn/ui
+State:              Zustand + React Query
+Charts:             Recharts / Tremor
+Tables:             TanStack Table v8
+Forms:              React Hook Form + Zod
+Real-time:          Supabase Realtime
+
+## BACKEND
+Database:           PostgreSQL 16 + PostGIS
+Auth:               Supabase Auth (GoTrue)
+Real-time:          Supabase Realtime
+Storage:            Supabase Storage
+Edge Functions:     Deno/TypeScript
+Vector DB:          pgvector
+Cron Jobs:          pg_cron / Edge Functions
+
+## DEVOPS
+CI/CD:              GitHub Actions + EAS
+Monitoring:         Sentry + PostHog
+Hosting:            Vercel (web) + Supabase (backend)
+Push:               Expo Push + FCM/APNs
+
+# =============================================================================
+# MONETIZATION STRATEGY
+# =============================================================================
+
+TIER: Free
+Price: $0
+Employees: Up to 10
+Features: Basic attendance, 1 work zone, email support
+
+TIER: Starter
+Price: $2/employee/month
+Employees: Up to 50
+Features: Unlimited zones, shift scheduling, Telegram bot
+
+TIER: Business
+Price: $4/employee/month
+Employees: Up to 200
+Features: Payroll, AI insights, API access, priority support
+
+TIER: Enterprise
+Price: Custom
+Employees: Unlimited
+Features: White-label, SSO, dedicated support, custom integrations
+
+# =============================================================================
+# DEVELOPMENT ROADMAP
+# =============================================================================
+
+PHASE 1: MVP (Months 1-3) — Core Attendance
+[ ] Mobile app: Face recognition + liveness + GPS check-in/out
+[ ] Web admin: Employee management, work zones, basic reports
+[ ] Supabase backend: Auth, database, storage
+[ ] Yandex Maps integration: Geofencing, location history
+[ ] Offline-first architecture
+
+PHASE 2: Growth (Months 4-6) — HR Suite
+[ ] Shift scheduling & management
+[ ] Leave/vacation requests & approval workflow
+[ ] Payroll calculation engine
+[ ] Employee self-service portal (web)
+[ ] Telegram bot for notifications
+[ ] Basic analytics dashboard
+
+PHASE 3: Scale (Months 7-9) — AI & Intelligence
+[ ] AI-powered attendance anomaly detection
+[ ] Burnout prediction model
+[ ] Optimal shift scheduling algorithm
+[ ] Advanced analytics & custom reports
+[ ] Multi-company admin panel
+[ ] API platform for third-party integrations
+
+PHASE 4: Enterprise (Months 10-12) — Compliance & Global
+[ ] Uzbekistan labor law compliance automation
+[ ] Multi-country support (KZ, KG, TJ, MN)
+[ ] SSO/SAML integration
+[ ] Advanced role-based access control
+[ ] White-label option for resellers
+[ ] SOC 2 compliance
+
+# =============================================================================
+# KEY CHALLENGES & MITIGATIONS
+# =============================================================================
+
+CHALLENGE: Face recognition accuracy across ethnicities
+MITIGATION: Train on diverse Central Asian datasets; use NIST-verified 
+           models; allow threshold adjustment per company
+
+CHALLENGE: Battery drain from GPS tracking
+MITIGATION: Use geofencing triggers (enter/exit) instead of continuous 
+           tracking; batch location updates; adaptive frequency
+
+CHALLENGE: Data privacy concerns (GDPR/local laws)
+MITIGATION: Store face embeddings (not photos) locally; encrypt all data; 
+           provide data export/deletion; comply with Uzbekistan PDPL
+
+CHALLENGE: Poor internet in rural areas
+MITIGATION: Aggressive offline caching; SQLite local storage; background 
+           sync with exponential retry logic
+
+CHALLENGE: Employee resistance to tracking
+MITIGATION: Transparent communication; employee benefits (payslip access, 
+           easy requests); gamification; privacy controls
+
+CHALLENGE: iOS/Android version compatibility (2020-2026)
+MITIGATION: Expo SDK 52 supports iOS 15+ and Android 8+ (API 26+); 
+           covers 95%+ of devices in target markets
+
+CHALLENGE: Yandex Maps API costs
+MITIGATION: Start with free tier; implement request caching; use MapKit SDK 
+           for mobile (lower cost than JS API); batch geocoding requests
+
+# =============================================================================
+# SUCCESS METRICS
+# =============================================================================
+
+MONTH 3 (MVP Launch):
+• 50 beta companies
+• 1,000 active employees
+• 95% check-in success rate
+• <2s face recognition time
+
+MONTH 6 (Growth Phase):
+• 200 paying companies
+• 5,000 active employees
+• 4.5+ app store rating
+• 80% daily active usage
+
+MONTH 12 (Scale Phase):
+• 1,000 paying companies
+• 25,000 active employees
+• $50K MRR
+• 3 countries operational
+
+# =============================================================================
+# END OF BLUEPRINT
+# =============================================================================

@@ -1,0 +1,22 @@
+## Build artifacts
+bin/
+obj/
+.vs/
+
+## User-specific
+*.user
+*.suo
+
+## IDE
+.idea/
+
+## Logs
+*.log
+
+## Environment
+.env
+.env.*
+
+## OS
+Thumbs.db
+.DS_Store

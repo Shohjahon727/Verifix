@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: verifix-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: verifix_db
+      POSTGRES_USER: verifix
+      POSTGRES_PASSWORD: verifix_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - verifix_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U verifix -d verifix_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  verifix_pgdata:
